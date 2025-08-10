@@ -1,0 +1,40 @@
+---
+id: 0
+name: "Classroom Voting Deployment Only"
+network: testnet
+stacks-node: "https://api.testnet.hiro.so"
+bitcoin-node: "http://blockstream.info"
+plan:
+  batches:
+    - id: 0
+      transactions:
+        # Only deploy classroom-voting since simple-token already exists
+        - contract-publish:
+            contract-name: classroom-voting
+            expected-sender: ST3YAB94DD2G28MA4513BVHMMQVXQ73W73J2RM3H2
+            cost: 100000
+            path: contracts/classroom-voting.clar
+            anchor-block-only: true
+            clarity-version: 2
+    
+    - id: 1
+      transactions:
+        # Setup voting period (example: from block 100 to 500)
+        - contract-call:
+            contract-id: ST3YAB94DD2G28MA4513BVHMMQVXQ73W73J2RM3H2.classroom-voting
+            expected-sender: ST3YAB94DD2G28MA4513BVHMMQVXQ73W73J2RM3H2
+            method: set-voting-period
+            parameters:
+              - "u100"  # start block (adjust sesuai kebutuhan)
+              - "u500"  # end block
+            cost: 10000
+        
+        # Optional: Mint tokens for testing (if needed)
+        - contract-call:
+            contract-id: ST3YAB94DD2G28MA4513BVHMMQVXQ73W73J2RM3H2.simple-token
+            expected-sender: ST3YAB94DD2G28MA4513BVHMMQVXQ73W73J2RM3H2
+            method: mint
+            parameters:
+              - "u10000000"  # 10 BBY tokens
+              - "'ST3YAB94DD2G28MA4513BVHMMQVXQ73W73J2RM3H2"  # to yourself for testing
+            cost: 10000
